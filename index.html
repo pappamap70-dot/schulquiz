@@ -22,8 +22,7 @@ const FIREBASE_CONFIG = {
 };
 </script>
 
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+
 
 <style>
 :root {
@@ -537,505 +536,220 @@ html, body {
 </div>
 
 <script>
-// ══════════════════════════════════════
-// FRAGEN
-// ══════════════════════════════════════
 const QUESTIONS = [
-  {
-    q: "Was entsteht als einziges Nebenprodukt bei der Brennstoffzelle?",
-    a: ["Kohlenstoffdioxid (CO₂)", "Wasser (H₂O)", "Stickoxide (NOₓ)", "Methan (CH₄)"],
-    c: 1, // Index 0=A, 1=B, 2=C, 3=D
-    tip: "Brennstoffzelle: H₂ + O₂ → H₂O + Strom. Kein CO₂!"
-  },
-  {
-    q: "Was ist Elektrolyse?",
-    a: ["Verbrennung von Wasserstoff im Motor", "Das Laden eines E-Auto-Akkus", "Zerlegung von Wasser in H₂ und O₂ durch Strom", "Umwandlung von Wärme in Strom"],
-    c: 2,
-    tip: "Elektro-lyse = Zerlegung durch Strom. H₂O → H₂ + O₂"
-  },
-  {
-    q: "Welcher Antrieb hat laut Diagramm (S.130) den höchsten Wirkungsgrad?",
-    a: ["Elektromotor (~70%)", "Dieselmotor (~45%)", "Brennstoffzelle (~30%)", "Benzinmotor (~20%)"],
-    c: 0,
-    tip: "Elektromotor wandelt Strom direkt in Bewegung – kaum Wärmeverluste."
-  },
-  {
-    q: "Warum kann der Wirkungsgrad nie 100% erreichen?",
-    a: ["Motoren sind zu schwer", "Benzin ist zu teuer", "E-Autos speichern zu wenig Strom", "Bei jeder Energieumwandlung entstehen unerwünschte Energieformen (z.B. Wärme)"],
-    c: 3,
-    tip: "Energieerhaltungssatz: Energie geht nie verloren, wird aber teils zu Wärme."
-  },
-  {
-    q: "Was bedeutet Rekuperation bei Elektroautos?",
-    a: ["Laden des Akkus an der Steckdose", "Rückgewinnung von Bremsenergie als Strom", "Reinigung der Batterie nach Fahrt", "Erhöhung der Motorleistung"],
-    c: 1,
-    tip: "Beim Bremsen → Motor als Generator → Strom → Akku. Energie zurückgewinnen!"
-  },
-  {
-    q: "In welcher Reihenfolge wird 'grüner Wasserstoff' genutzt? (Grafik M1, S.129)",
-    a: ["Brennstoffzelle → Elektrolyse → Solarzelle", "Benzin → Wasserstoff → Motor", "Sonne → Elektrolyse → H₂ → Brennstoffzelle → Antrieb", "Wind → Akku → Wasserstoff → Verbrennung"],
-    c: 2,
-    tip: "Sonnenenergie → Strom → Elektrolyse → H₂ speichern → Brennstoffzelle → Antrieb"
-  },
-  {
-    q: "Welche Aussage über E-Autos ist laut S.131 (Material M1) korrekt?",
-    a: ["E-Autos haben geringere Betriebskosten", "E-Autos haben höhere Reichweite als Benziner", "Strom kommt nur aus Kohlekraftwerken", "E-Autos sind teurer im Betrieb"],
-    c: 0,
-    tip: "Strom ist günstiger als Sprit → niedrigere Betriebskosten für E-Autos."
-  },
-  {
-    q: "Elektromotor: Wirkungsgrad 70%, 100 kWh zugeführt. Wieviel Nutzenergie?",
-    a: ["100 kWh", "70 kWh", "30 kWh", "170 kWh"],
-    c: 1,
-    tip: "η = 70% → Nutzenergie = 70% × 100 kWh = 70 kWh. 30 kWh → Wärme."
-  },
-  {
-    q: "Warum wird Wasserstoff heute noch oft aus Erdgas statt per Elektrolyse gewonnen?",
-    a: ["Wasser ist zu teuer", "Elektrolyse geht nur bei -20°C", "Erdgas erzeugt kein CO₂", "Elektrolyse braucht viel Strom – Erdgas ist billiger"],
-    c: 3,
-    tip: "Elektrolyse ist energieintensiv. Solange Strom teuer ist, bleibt Erdgas günstiger."
-  },
-  {
-    q: "Familie fährt täglich 25 km, kann zuhause laden. Welcher Antrieb?",
-    a: ["Benzinmotor – wegen Reichweite", "Brennstoffzelle – wegen schnellem Tanken", "Elektroantrieb – hoher Wirkungsgrad + Heimladung", "Diesel – niedrige Kosten"],
-    c: 2,
-    tip: "25km/Tag = ideal für E-Auto. Heimladen = kein Umweg zur Tankstelle. Günstig + sauber."
-  }
+  { q:"Was entsteht als einziges Nebenprodukt bei der Brennstoffzelle?", a:["Kohlenstoffdioxid (CO₂)","Wasser (H₂O)","Stickoxide (NOₓ)","Methan (CH₄)"], c:1 },
+  { q:"Was ist Elektrolyse?", a:["Verbrennung von Wasserstoff im Motor","Das Laden eines E-Auto-Akkus","Zerlegung von Wasser in H₂ und O₂ durch Strom","Umwandlung von Wärme in Strom"], c:2 },
+  { q:"Welcher Antrieb hat laut Diagramm (S.130) den höchsten Wirkungsgrad?", a:["Elektromotor (~70%)","Dieselmotor (~45%)","Brennstoffzelle (~30%)","Benzinmotor (~20%)"], c:0 },
+  { q:"Warum kann der Wirkungsgrad nie 100% erreichen?", a:["Motoren sind zu schwer","Benzin ist zu teuer","E-Autos speichern zu wenig Strom","Bei jeder Energieumwandlung entstehen unerwünschte Energieformen (z.B. Wärme)"], c:3 },
+  { q:"Was bedeutet Rekuperation bei Elektroautos?", a:["Laden des Akkus an der Steckdose","Rückgewinnung von Bremsenergie als Strom","Reinigung der Batterie nach Fahrt","Erhöhung der Motorleistung"], c:1 },
+  { q:"In welcher Reihenfolge wird grüner Wasserstoff genutzt? (Grafik M1, S.129)", a:["Brennstoffzelle dann Elektrolyse dann Solarzelle","Benzin dann Wasserstoff dann Motor","Sonne dann Elektrolyse dann H2 dann Brennstoffzelle dann Antrieb","Wind dann Akku dann Wasserstoff dann Verbrennung"], c:2 },
+  { q:"Welche Aussage über E-Autos ist laut S.131 korrekt?", a:["E-Autos haben geringere Betriebskosten","E-Autos haben höhere Reichweite als Benziner","Strom kommt nur aus Kohlekraftwerken","E-Autos sind teurer im Betrieb"], c:0 },
+  { q:"Elektromotor: Wirkungsgrad 70%, 100 kWh zugeführt. Wieviel Nutzenergie?", a:["100 kWh","70 kWh","30 kWh","170 kWh"], c:1 },
+  { q:"Warum wird Wasserstoff heute noch oft aus Erdgas statt per Elektrolyse gewonnen?", a:["Wasser ist zu teuer","Elektrolyse geht nur bei -20°C","Erdgas erzeugt kein CO₂","Elektrolyse braucht viel Strom – Erdgas ist billiger"], c:3 },
+  { q:"Familie fährt täglich 25 km, kann zuhause laden. Welcher Antrieb?", a:["Benzinmotor wegen Reichweite","Brennstoffzelle wegen schnellem Tanken","Elektroantrieb hoher Wirkungsgrad und Heimladung","Diesel niedrige Kosten"], c:2 }
 ];
+</script>
 
-const LETTERS = ['A','B','C','D'];
-const QUESTION_TIME = 30; // Sekunden
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import { getFirestore, doc, setDoc, getDoc, updateDoc,
+         collection, onSnapshot, getDocs, query, where, writeBatch }
+  from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
-// ══════════════════════════════════════
-// STATE
-// ══════════════════════════════════════
-let db, gamePin, playerId, playerName;
-let isHost = false;
-let currentQ = 0;
-let timerInterval = null;
-let timerStart = null;
-let answered = false;
-let scores = {}; // local cache
+const app = initializeApp(FIREBASE_CONFIG);
+const db  = getFirestore(app);
 
-// ══════════════════════════════════════
-// FIREBASE INIT
-// ══════════════════════════════════════
-function initFirebase() {
-  try {
-    firebase.initializeApp(FIREBASE_CONFIG);
-    db = firebase.database();
-    // Test connection
-    if (FIREBASE_CONFIG.apiKey === "DEIN_API_KEY") {
-      document.getElementById('setupOverlay').style.display = 'flex';
-    }
-  } catch(e) {
-    document.getElementById('setupOverlay').style.display = 'flex';
-    console.error(e);
-  }
-}
+let gamePin, playerId, playerName;
+let currentQ=0, timerInterval=null, timerStart=null;
+let answered=false, scores={}, lastQIndex=-1;
+let unsubGame=null, unsubPlayers=null, unsubResp=null, revealDone=false;
+const LETTERS=['A','B','C','D'], QT=30;
 
-// ══════════════════════════════════════
-// SCREEN MANAGEMENT
-// ══════════════════════════════════════
-function showScreen(id) {
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-}
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function buildProg(cid,tot,cur){const el=document.getElementById(cid);el.innerHTML='';for(let i=0;i<tot;i++){const d=document.createElement('div');d.className='q-progress-dot'+(i<cur?' done':i===cur?' current':'');el.appendChild(d);}}
 
-function buildProgress(containerId, total, current) {
-  const el = document.getElementById(containerId);
-  el.innerHTML = '';
-  for (let i = 0; i < total; i++) {
-    const d = document.createElement('div');
-    d.className = 'q-progress-dot' + (i < current ? ' done' : i === current ? ' current' : '');
-    el.appendChild(d);
-  }
-}
-
-// ══════════════════════════════════════
-// HOST FLOW
-// ══════════════════════════════════════
-function goHost() {
-  isHost = true;
-  playerId = 'host_' + Math.random().toString(36).substr(2,8);
-  gamePin = String(Math.floor(1000 + Math.random() * 9000));
-
-  const gameRef = db.ref('games/' + gamePin);
-  gameRef.set({
-    status: 'lobby',
-    currentQ: 0,
-    hostId: playerId,
-    createdAt: Date.now()
-  });
-
-  document.getElementById('displayPin').textContent = gamePin;
+async function goHost(){
+  playerId='host_'+Math.random().toString(36).substr(2,8);
+  gamePin=String(Math.floor(1000+Math.random()*9000));
+  await setDoc(doc(db,'games',gamePin),{status:'lobby',currentQ:0,hostId:playerId,createdAt:Date.now()});
+  document.getElementById('displayPin').textContent=gamePin;
   showScreen('scHostLobby');
-
-  // Listen for players
-  gameRef.child('players').on('value', snap => {
-    const players = snap.val() || {};
-    const names = Object.values(players).map(p => p.name);
-    const list = document.getElementById('playerList');
-    list.innerHTML = names.map(n => `<div class="player-chip">${n}</div>`).join('');
-    document.getElementById('playerCountLabel').textContent =
-      names.length === 0 ? 'Warte auf Spieler...' : `${names.length} Spieler bereit`;
-    const btn = document.getElementById('btnStart');
-    btn.disabled = names.length === 0;
-    btn.textContent = names.length === 0
-      ? 'Spiel starten (0 Spieler)'
-      : `Spiel starten (${names.length} Spieler) →`;
-    scores = {};
-    Object.entries(players).forEach(([id,p]) => scores[id] = {name:p.name, score:0});
+  unsubPlayers=onSnapshot(collection(db,'games',gamePin,'players'),snap=>{
+    scores={};snap.forEach(d=>scores[d.id]={name:d.data().name,score:0});
+    const names=Object.values(scores).map(p=>p.name);
+    document.getElementById('playerList').innerHTML=names.map(n=>`<div class="player-chip">${n}</div>`).join('');
+    document.getElementById('playerCountLabel').textContent=names.length===0?'Warte auf Spieler...':`${names.length} Spieler bereit`;
+    const btn=document.getElementById('btnStart');btn.disabled=names.length===0;
+    btn.textContent=names.length===0?'Spiel starten (0 Spieler)':`Spiel starten (${names.length} Spieler) ->`;
   });
 }
 
-function startGame() {
-  currentQ = 0;
-  hostShowQuestion();
-}
+async function startGame(){currentQ=0;revealDone=false;hostShowQuestion();}
 
-function hostShowQuestion() {
-  const q = QUESTIONS[currentQ];
-  db.ref('games/' + gamePin).update({
-    status: 'question',
-    currentQ: currentQ,
-    questionStartedAt: Date.now()
-  });
-  // Clear previous responses
-  db.ref('games/' + gamePin + '/responses/' + currentQ).remove();
-
-  // Build host UI
-  document.getElementById('hostQNum').textContent = `F ${currentQ+1}/${QUESTIONS.length}`;
-  document.getElementById('hostQText').textContent = q.q;
-  buildProgress('hostQProgress', QUESTIONS.length, currentQ);
-
-  const grid = document.getElementById('hostAnswerGrid');
-  grid.innerHTML = LETTERS.map((l,i) =>
-    `<button class="ans-btn ${l}" disabled>
-      <span class="letter">${l}</span>${q.a[i]}
-    </button>`
-  ).join('');
-
-  showScreen('scHostQ');
-  startHostTimer();
-
-  // Watch responses
-  const totalPlayers = Object.keys(scores).length;
-  db.ref('games/' + gamePin + '/responses/' + currentQ).on('value', snap => {
-    const resp = snap.val() || {};
-    const count = Object.keys(resp).length;
-    const pct = totalPlayers > 0 ? (count / totalPlayers * 100) : 0;
-    document.getElementById('ansCountFill').style.width = pct + '%';
-    document.getElementById('ansCountText').textContent =
-      `${count} / ${totalPlayers} Antworten`;
-    if (count >= totalPlayers && totalPlayers > 0) hostReveal();
+async function hostShowQuestion(){
+  revealDone=false;
+  const q=QUESTIONS[currentQ];
+  await updateDoc(doc(db,'games',gamePin),{status:'question',currentQ,questionStartedAt:Date.now()});
+  document.getElementById('hostQNum').textContent=`F ${currentQ+1}/${QUESTIONS.length}`;
+  document.getElementById('hostQText').textContent=q.q;
+  buildProg('hostQProgress',QUESTIONS.length,currentQ);
+  document.getElementById('hostAnswerGrid').innerHTML=LETTERS.map((l,i)=>`<button class="ans-btn ${l}" disabled><span class="letter">${l}</span>${q.a[i]}</button>`).join('');
+  showScreen('scHostQ');startHostTimer();
+  if(unsubResp){unsubResp();unsubResp=null;}
+  const total=Object.keys(scores).length;
+  unsubResp=onSnapshot(query(collection(db,'games',gamePin,'responses'),where('qIndex','==',currentQ)),snap=>{
+    const count=snap.size,pct=total>0?(count/total*100):0;
+    document.getElementById('ansCountFill').style.width=pct+'%';
+    document.getElementById('ansCountText').textContent=`${count} / ${total} Antworten`;
+    if(count>=total&&total>0)hostReveal();
   });
 }
 
-function startHostTimer() {
-  clearInterval(timerInterval);
-  let t = QUESTION_TIME;
-  const circle = document.getElementById('hostTimerCircle');
-  const num = document.getElementById('hostTimerNum');
-  const circ = 169.6;
-  timerStart = Date.now();
-
-  timerInterval = setInterval(() => {
-    t--;
-    num.textContent = t;
-    const offset = circ * (1 - t / QUESTION_TIME);
-    circle.style.strokeDashoffset = offset;
-    circle.style.stroke = t <= 5 ? 'var(--red)' : t <= 10 ? 'var(--amber)' : 'var(--neon)';
-    if (t <= 0) { clearInterval(timerInterval); hostReveal(); }
-  }, 1000);
+function startHostTimer(){
+  clearInterval(timerInterval);let t=QT;timerStart=Date.now();
+  const circle=document.getElementById('hostTimerCircle'),num=document.getElementById('hostTimerNum'),circ=169.6;
+  timerInterval=setInterval(()=>{t--;num.textContent=t;
+    circle.style.strokeDashoffset=circ*(1-t/QT);
+    circle.style.stroke=t<=5?'var(--red)':t<=10?'var(--amber)':'var(--neon)';
+    if(t<=0){clearInterval(timerInterval);hostReveal();}},1000);
 }
 
-function hostReveal() {
-  clearInterval(timerInterval);
-  db.ref('games/' + gamePin + '/responses/' + currentQ).off();
-
-  const q = QUESTIONS[currentQ];
-  db.ref('games/' + gamePin).update({ status: 'reveal' });
-
-  // Load responses and compute scores
-  db.ref('games/' + gamePin + '/responses/' + currentQ).once('value', snap => {
-    const resp = snap.val() || {};
-    let correctCount = 0;
-
-    Object.entries(resp).forEach(([pid, r]) => {
-      if (r.answer === q.c) {
-        correctCount++;
-        const points = Math.round(500 + 500 * (1 - r.timeRatio));
-        if (!scores[pid]) scores[pid] = {name: r.name, score: 0};
-        scores[pid].score += points;
-        db.ref('games/' + gamePin + '/players/' + pid + '/score').set(scores[pid].score);
-        db.ref('games/' + gamePin + '/responses/' + currentQ + '/' + pid).update({points, correct: true});
-      } else {
-        db.ref('games/' + gamePin + '/responses/' + currentQ + '/' + pid).update({points: 0, correct: false});
-      }
-    });
-
-    // Build reveal UI
-    document.getElementById('revealQText').textContent = q.q;
-    const grid = document.getElementById('revealAnswerGrid');
-    grid.innerHTML = LETTERS.map((l,i) =>
-      `<button class="ans-btn ${l} ${i === q.c ? 'correct' : 'wrong'}" disabled>
-        <span class="letter">${l}</span>${q.a[i]}
-      </button>`
-    ).join('');
-
-    const totalResp = Object.keys(resp).length;
-    const totalPlayers = Object.keys(scores).length;
-    document.getElementById('revealStats').textContent =
-      `✓ ${correctCount} von ${totalResp} Antworten richtig (${totalPlayers} Spieler gesamt)`;
-
-    showScreen('scHostReveal');
+async function hostReveal(){
+  if(revealDone)return;revealDone=true;
+  clearInterval(timerInterval);if(unsubResp){unsubResp();unsubResp=null;}
+  const q=QUESTIONS[currentQ];
+  const snap=await getDocs(query(collection(db,'games',gamePin,'responses'),where('qIndex','==',currentQ)));
+  let ok=0;const batch=writeBatch(db);
+  snap.forEach(d=>{const r=d.data(),pid=r.playerId;
+    if(r.answer===q.c){ok++;const pts=Math.round(500+500*(1-r.timeRatio));
+      if(!scores[pid])scores[pid]={name:r.name,score:0};scores[pid].score+=pts;
+      batch.update(doc(db,'games',gamePin,'players',pid),{score:scores[pid].score});
+      batch.update(doc(db,'games',gamePin,'responses',d.id),{points:pts,correct:true});
+    }else batch.update(doc(db,'games',gamePin,'responses',d.id),{points:0,correct:false});
   });
+  batch.update(doc(db,'games',gamePin),{status:'reveal'});await batch.commit();
+  document.getElementById('revealQText').textContent=q.q;
+  document.getElementById('revealAnswerGrid').innerHTML=LETTERS.map((l,i)=>`<button class="ans-btn ${l} ${i===q.c?'correct':'wrong'}" disabled><span class="letter">${l}</span>${q.a[i]}</button>`).join('');
+  document.getElementById('revealStats').textContent=`Richtig: ${ok} von ${snap.size} Antworten`;
+  showScreen('scHostReveal');
 }
 
-function showLeaderboard() {
-  db.ref('games/' + gamePin).update({ status: 'leaderboard' });
-
-  const sorted = Object.entries(scores)
-    .sort((a,b) => b[1].score - a[1].score);
-
-  document.getElementById('lbQLabel').textContent =
-    currentQ + 1 < QUESTIONS.length ? `Nach Frage ${currentQ+1}` : 'Endergebnis';
-
-  const isLast = currentQ + 1 >= QUESTIONS.length;
-  document.getElementById('btnNextQ').textContent =
-    isLast ? 'Ergebnisse anzeigen 🏆' : `Nächste Frage (${currentQ+2}/${QUESTIONS.length}) →`;
-
-  const list = document.getElementById('leaderboardList');
-  list.innerHTML = sorted.slice(0,10).map(([id,p], i) =>
+async function showLeaderboard(){
+  await updateDoc(doc(db,'games',gamePin),{status:'leaderboard'});
+  const sorted=Object.entries(scores).sort((a,b)=>b[1].score-a[1].score);
+  document.getElementById('lbQLabel').textContent=currentQ+1<QUESTIONS.length?`Nach Frage ${currentQ+1}`:'Endergebnis';
+  document.getElementById('btnNextQ').textContent=currentQ+1>=QUESTIONS.length?'Ergebnisse anzeigen':`Naechste Frage (${currentQ+2}/${QUESTIONS.length}) ->`;
+  document.getElementById('leaderboardList').innerHTML=sorted.slice(0,10).map(([id,p],i)=>
     `<div class="lb-row ${i===0?'top1':i===1?'top2':i===2?'top3':''}" style="animation-delay:${i*0.07}s">
-      <div class="lb-rank">${['🥇','🥈','🥉'][i] || i+1}</div>
-      <div class="lb-name">${p.name}</div>
-      <div class="lb-score">${p.score.toLocaleString()}</div>
-    </div>`
-  ).join('');
-
+    <div class="lb-rank">${['🥇','🥈','🥉'][i]||i+1}</div><div class="lb-name">${p.name}</div>
+    <div class="lb-score">${p.score.toLocaleString()}</div></div>`).join('');
   showScreen('scLeaderboard');
 }
 
-function nextQuestion() {
-  currentQ++;
-  if (currentQ >= QUESTIONS.length) {
-    endGame();
-  } else {
-    hostShowQuestion();
-  }
-}
+async function nextQuestion(){currentQ++;currentQ>=QUESTIONS.length?endGame():hostShowQuestion();}
 
-function endGame() {
-  db.ref('games/' + gamePin).update({ status: 'finished' });
-  const sorted = Object.entries(scores).sort((a,b) => b[1].score - a[1].score);
-  document.getElementById('finalSubtitle').textContent =
-    `${sorted.length} Spieler · ${QUESTIONS.length} Fragen`;
-
-  const tbody = document.getElementById('finalTableBody');
-  tbody.innerHTML = sorted.map(([id,p],i) =>
-    `<tr>
-      <td>${['🥇','🥈','🥉'][i]||i+1}</td>
-      <td>${p.name}</td>
-      <td style="color:var(--neon)">${p.score.toLocaleString()}</td>
-      <td>—</td>
-    </tr>`
-  ).join('');
-
+async function endGame(){
+  await updateDoc(doc(db,'games',gamePin),{status:'finished'});
+  const sorted=Object.entries(scores).sort((a,b)=>b[1].score-a[1].score);
+  document.getElementById('finalSubtitle').textContent=`${sorted.length} Spieler`;
+  document.getElementById('finalTableBody').innerHTML=sorted.map(([id,p],i)=>
+    `<tr><td>${['🥇','🥈','🥉'][i]||i+1}</td><td>${p.name}</td><td style="color:var(--neon)">${p.score.toLocaleString()}</td><td>-</td></tr>`).join('');
   showScreen('scFinal');
 }
 
-// ══════════════════════════════════════
-// PLAYER FLOW
-// ══════════════════════════════════════
-function joinGame() {
-  const pin = document.getElementById('joinPin').value.trim();
-  const name = document.getElementById('joinName').value.trim();
-  if (!pin || !name) { alert('Bitte PIN und Name eingeben.'); return; }
-
-  gamePin = pin;
-  playerName = name;
-  playerId = 'p_' + Math.random().toString(36).substr(2,8);
-
-  // Check game exists
-  db.ref('games/' + pin).once('value', snap => {
-    if (!snap.exists() || snap.val().status === 'finished') {
-      alert('Kein aktives Spiel mit diesem PIN gefunden.');
-      return;
-    }
-
-    // Register player
-    db.ref('games/' + pin + '/players/' + playerId).set({
-      name, score: 0, joinedAt: Date.now()
-    });
-
-    document.getElementById('lobbyName').textContent = name;
-    showScreen('scPlayerLobby');
-
-    // Listen for game state changes
-    db.ref('games/' + pin).on('value', snap => {
-      if (!snap.exists()) return;
-      const game = snap.val();
-      handlePlayerState(game);
-    });
-  });
+async function joinGame(){
+  const pin=document.getElementById('joinPin').value.trim(),name=document.getElementById('joinName').value.trim();
+  if(!pin||!name){alert('Bitte PIN und Name eingeben.');return;}
+  const gs=await getDoc(doc(db,'games',pin));
+  if(!gs.exists()||gs.data().status==='finished'){alert('Kein aktives Spiel mit diesem PIN.');return;}
+  gamePin=pin;playerName=name;playerId='p_'+Math.random().toString(36).substr(2,8);
+  await setDoc(doc(db,'games',pin,'players',playerId),{name,score:0,joinedAt:Date.now()});
+  document.getElementById('lobbyName').textContent=name;showScreen('scPlayerLobby');
+  unsubGame=onSnapshot(doc(db,'games',pin),snap=>{if(snap.exists())handleState(snap.data());});
 }
 
-let lastQIndex = -1;
-
-function handlePlayerState(game) {
-  if (game.status === 'question' && game.currentQ !== lastQIndex) {
-    lastQIndex = game.currentQ;
-    currentQ = game.currentQ;
-    answered = false;
-    playerShowQuestion(game);
-  } else if (game.status === 'reveal' && answered) {
-    // Show result
-    db.ref('games/' + gamePin + '/responses/' + currentQ + '/' + playerId)
-      .once('value', snap => {
-        const r = snap.val();
-        if (r) showPlayerResult(r, game.currentQ);
-      });
-  } else if (game.status === 'leaderboard') {
-    showPlayerLeaderboard(game);
-  } else if (game.status === 'finished') {
-    showFinalPlayer(game);
-  }
+function handleState(game){
+  if(game.status==='question'&&game.currentQ!==lastQIndex){lastQIndex=game.currentQ;currentQ=game.currentQ;answered=false;showQ(game);}
+  else if(game.status==='reveal'&&answered)loadResult(game.currentQ);
+  else if(game.status==='leaderboard')showPLb();
+  else if(game.status==='finished')showPFinal();
 }
 
-function playerShowQuestion(game) {
-  const q = QUESTIONS[game.currentQ];
-  document.getElementById('playerQNum').textContent = `F ${game.currentQ+1}/${QUESTIONS.length}`;
-  document.getElementById('playerQText').textContent = q.q;
-  buildProgress('playerQProgress', QUESTIONS.length, game.currentQ);
-
-  const grid = document.getElementById('playerAnswerGrid');
-  grid.innerHTML = LETTERS.map((l,i) =>
-    `<button class="ans-btn ${l}" onclick="submitAnswer(${i}, this)">
-      <span class="letter">${l}</span>${q.a[i]}
-    </button>`
-  ).join('');
-
-  showScreen('scPlayerQ');
-  startPlayerTimer(game.questionStartedAt);
+function showQ(game){
+  const q=QUESTIONS[game.currentQ];
+  document.getElementById('playerQNum').textContent=`F ${game.currentQ+1}/${QUESTIONS.length}`;
+  document.getElementById('playerQText').textContent=q.q;
+  buildProg('playerQProgress',QUESTIONS.length,game.currentQ);
+  document.getElementById('playerAnswerGrid').innerHTML=LETTERS.map((l,i)=>
+    `<button class="ans-btn ${l}" onclick="window._ans(${i})"><span class="letter">${l}</span>${q.a[i]}</button>`).join('');
+  showScreen('scPlayerQ');startPTimer(game.questionStartedAt);
 }
 
-function startPlayerTimer(startedAt) {
-  clearInterval(timerInterval);
-  timerStart = startedAt;
-  const circle = document.getElementById('playerTimerCircle');
-  const num = document.getElementById('playerTimerNum');
-  const circ = 169.6;
-
-  timerInterval = setInterval(() => {
-    const elapsed = (Date.now() - startedAt) / 1000;
-    const remaining = Math.max(0, QUESTION_TIME - elapsed);
-    num.textContent = Math.ceil(remaining);
-    const offset = circ * (elapsed / QUESTION_TIME);
-    circle.style.strokeDashoffset = Math.min(circ, offset);
-    circle.style.stroke = remaining <= 5 ? 'var(--red)' : remaining <= 10 ? 'var(--amber)' : 'var(--neon)';
-    if (remaining <= 0) {
-      clearInterval(timerInterval);
-      if (!answered) {
-        answered = true;
-        showScreen('scPlayerWait');
-      }
-    }
-  }, 200);
+function startPTimer(startedAt){
+  clearInterval(timerInterval);timerStart=startedAt;
+  const circle=document.getElementById('playerTimerCircle'),num=document.getElementById('playerTimerNum'),circ=169.6;
+  timerInterval=setInterval(()=>{const el=(Date.now()-startedAt)/1000,rem=Math.max(0,QT-el);
+    num.textContent=Math.ceil(rem);circle.style.strokeDashoffset=Math.min(circ,circ*(el/QT));
+    circle.style.stroke=rem<=5?'var(--red)':rem<=10?'var(--amber)':'var(--neon)';
+    if(rem<=0){clearInterval(timerInterval);if(!answered){answered=true;showScreen('scPlayerWait');}}},200);
 }
 
-function submitAnswer(idx, btnEl) {
-  if (answered) return;
-  answered = true;
-  clearInterval(timerInterval);
-
-  const elapsed = Date.now() - timerStart;
-  const timeRatio = Math.min(1, elapsed / (QUESTION_TIME * 1000));
-
-  db.ref('games/' + gamePin + '/responses/' + currentQ + '/' + playerId).set({
-    answer: idx,
-    timeRatio,
-    name: playerName
-  });
-
+async function submitAnswer(idx){
+  if(answered)return;answered=true;clearInterval(timerInterval);
+  const tr=Math.min(1,(Date.now()-timerStart)/(QT*1000));
+  await setDoc(doc(db,'games',gamePin,'responses',`${currentQ}_${playerId}`),{qIndex:currentQ,answer:idx,timeRatio:tr,name:playerName,playerId});
   showScreen('scPlayerWait');
 }
+window._ans=submitAnswer;
 
-function showPlayerResult(r, qIdx) {
-  const q = QUESTIONS[qIdx];
-  const correct = r.correct;
-  document.getElementById('resultEmoji').textContent = correct ? '🎉' : '😬';
-  document.getElementById('resultTitle').textContent = correct ? 'Richtig!' : 'Leider falsch';
-  document.getElementById('resultTitle').style.color = correct ? 'var(--neon)' : 'var(--red)';
-
-  const pts = r.points || 0;
-  document.getElementById('resultPoints').textContent = correct ? `+${pts} Punkte` : '+0 Punkte';
-  document.getElementById('resultPoints').className = 'points-gained ' + (correct ? 'correct' : 'wrong');
-  document.getElementById('resultCorrectText').textContent = correct
-    ? `Richtige Antwort: ${LETTERS[q.c]} – ${q.a[q.c]}`
-    : `Richtig wäre: ${LETTERS[q.c]} – ${q.a[q.c]}`;
-
-  db.ref('games/' + gamePin + '/players/' + playerId + '/score').once('value', s => {
-    document.getElementById('resultTotalScore').textContent =
-      `Gesamtpunkte: ${(s.val()||0).toLocaleString()}`;
-  });
-
+async function loadResult(qIdx){
+  const snap=await getDoc(doc(db,'games',gamePin,'responses',`${qIdx}_${playerId}`));
+  if(!snap.exists())return;const r=snap.data(),q=QUESTIONS[qIdx],ok=r.correct;
+  document.getElementById('resultEmoji').textContent=ok?'🎉':'😬';
+  document.getElementById('resultTitle').textContent=ok?'Richtig!':'Leider falsch';
+  document.getElementById('resultTitle').style.color=ok?'var(--neon)':'var(--red)';
+  document.getElementById('resultPoints').textContent=ok?`+${r.points} Punkte`:'+0 Punkte';
+  document.getElementById('resultPoints').className='points-gained '+(ok?'correct':'wrong');
+  document.getElementById('resultCorrectText').textContent=ok?`Richtig: ${LETTERS[q.c]} - ${q.a[q.c]}`:`Richtig waere: ${LETTERS[q.c]} - ${q.a[q.c]}`;
+  const ps=await getDoc(doc(db,'games',gamePin,'players',playerId));
+  document.getElementById('resultTotalScore').textContent=`Gesamt: ${(ps.data()?.score||0).toLocaleString()} Pkt`;
   showScreen('scPlayerResult');
 }
 
-function showPlayerLeaderboard(game) {
-  db.ref('games/' + gamePin + '/players').once('value', snap => {
-    const players = snap.val() || {};
-    const sorted = Object.entries(players).sort((a,b) => b[1].score - a[1].score);
-    const myRank = sorted.findIndex(([id]) => id === playerId) + 1;
-
-    document.getElementById('playerRankDisplay').textContent = myRank;
-    document.getElementById('playerRankText').textContent =
-      `von ${sorted.length} Spielern · ${(players[playerId]?.score||0).toLocaleString()} Punkte`;
-
-    const list = document.getElementById('playerLbList');
-    list.innerHTML = sorted.slice(0,5).map(([id,p], i) =>
-      `<div class="lb-row ${i===0?'top1':i===1?'top2':i===2?'top3':''}" style="animation-delay:${i*0.07}s; ${id===playerId?'border-color:var(--neon2);':''}" >
-        <div class="lb-rank">${['🥇','🥈','🥉'][i]||i+1}</div>
-        <div class="lb-name">${p.name}${id===playerId?' 👈':''}</div>
-        <div class="lb-score">${p.score.toLocaleString()}</div>
-      </div>`
-    ).join('');
-
-    showScreen('scPlayerLb');
-  });
+async function showPLb(){
+  const snap=await getDocs(collection(db,'games',gamePin,'players'));const players={};
+  snap.forEach(d=>players[d.id]=d.data());
+  const sorted=Object.entries(players).sort((a,b)=>b[1].score-a[1].score);
+  const myRank=sorted.findIndex(([id])=>id===playerId)+1;
+  document.getElementById('playerRankDisplay').textContent=myRank;
+  document.getElementById('playerRankText').textContent=`von ${sorted.length} Spielern - ${(players[playerId]?.score||0).toLocaleString()} Pkt`;
+  document.getElementById('playerLbList').innerHTML=sorted.slice(0,5).map(([id,p],i)=>
+    `<div class="lb-row ${i===0?'top1':i===1?'top2':i===2?'top3':''}" style="animation-delay:${i*0.07}s;${id===playerId?'border-color:var(--neon2);':''}">
+    <div class="lb-rank">${['🥇','🥈','🥉'][i]||i+1}</div><div class="lb-name">${p.name}${id===playerId?' 👈':''}</div>
+    <div class="lb-score">${p.score.toLocaleString()}</div></div>`).join('');
+  showScreen('scPlayerLb');
 }
 
-function showFinalPlayer(game) {
-  db.ref('games/' + gamePin + '/players').once('value', snap => {
-    const players = snap.val() || {};
-    const sorted = Object.entries(players).sort((a,b) => b[1].score - a[1].score);
-    const myRank = sorted.findIndex(([id]) => id === playerId) + 1;
-    const myScore = players[playerId]?.score || 0;
-
-    const emojis = ['🥇','🥈','🥉'];
-    document.getElementById('finalPlayerEmoji').textContent = emojis[myRank-1] || '🎮';
-    document.getElementById('finalPlayerName').textContent = playerName;
-    document.getElementById('finalPlayerScore').textContent = myScore.toLocaleString();
-    document.getElementById('finalPlayerRank').textContent = `Platz ${myRank} von ${sorted.length}`;
-    document.getElementById('finalPlayerCorrect').textContent = `Klasse 10 Technik · ${QUESTIONS.length} Fragen`;
-
-    document.getElementById('finalTop3').innerHTML = sorted.slice(0,3).map(([id,p],i) =>
-      `<div style="display:flex;justify-content:space-between;padding:6px 0;font-size:14px;border-bottom:1px solid var(--border)">
-        <span>${emojis[i]} ${p.name}</span>
-        <span style="color:var(--amber);font-weight:700">${p.score.toLocaleString()}</span>
-      </div>`
-    ).join('');
-
-    showScreen('scFinalPlayer');
-  });
+async function showPFinal(){
+  const snap=await getDocs(collection(db,'games',gamePin,'players'));const players={};
+  snap.forEach(d=>players[d.id]=d.data());
+  const sorted=Object.entries(players).sort((a,b)=>b[1].score-a[1].score);
+  const myRank=sorted.findIndex(([id])=>id===playerId)+1,myScore=players[playerId]?.score||0;
+  const em=['🥇','🥈','🥉'];
+  document.getElementById('finalPlayerEmoji').textContent=em[myRank-1]||'🎮';
+  document.getElementById('finalPlayerName').textContent=playerName;
+  document.getElementById('finalPlayerScore').textContent=myScore.toLocaleString();
+  document.getElementById('finalPlayerRank').textContent=`Platz ${myRank} von ${sorted.length}`;
+  document.getElementById('finalPlayerCorrect').textContent=`Klasse 10 Technik - ${QUESTIONS.length} Fragen`;
+  document.getElementById('finalTop3').innerHTML=sorted.slice(0,3).map(([id,p],i)=>
+    `<div style="display:flex;justify-content:space-between;padding:6px 0;font-size:14px;border-bottom:1px solid var(--border)">
+    <span>${em[i]} ${p.name}</span><span style="color:var(--amber);font-weight:700">${p.score.toLocaleString()}</span></div>`).join('');
+  showScreen('scFinalPlayer');
 }
 
-// ══════════════════════════════════════
-// BOOT
-// ══════════════════════════════════════
-initFirebase();
+window.goHost=goHost;window.startGame=startGame;window.showLeaderboard=showLeaderboard;
+window.nextQuestion=nextQuestion;window.joinGame=joinGame;
 </script>
+
 </body>
 </html>
