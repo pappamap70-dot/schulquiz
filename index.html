@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>SchulQuiz – Brennstoffzelle & Effizienz</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- ══════════════════════════════════════════════════
+     FIREBASE CONFIG – hier deine Werte eintragen!
+     console.firebase.google.com → Projekteinstellungen → Web-App
+══════════════════════════════════════════════════════ -->
+<script>
+const FIREBASE_CONFIG = {
+  apiKey:            "AIzaSyCIHaGGq7p7FGkFmpX90VVSye5giGFRu_w",
+  authDomain:        "wasserstoff-mobilitaet.firebaseapp.com",
+  databaseURL:       "https://wasserstoff-mobilitaet-default-rtdb.europe-west1.firebaseio.com",
+  projectId:         "wasserstoff-mobilitaet",
+  storageBucket:     "wasserstoff-mobilitaet.firebasestorage.app",
+  messagingSenderId: "566667751738",
+  appId:             "1:566667751738:web:746c4f317bfd7009e7e003"
+};
+</script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+
+<style>
+:root {
+  --bg:      #080f1a;
+  --bg2:     #0f1e30;
+  --card:    #132035;
+  --border:  rgba(255,255,255,0.08);
+  --neon:    #00e5a0;
+  --neon2:   #00b8ff;
+  --amber:   #ffb800;
+  --red:     #ff4757;
+  --text:    #ffffff;
+  --muted:   rgba(255,255,255,0.45);
+
+  --ans-A: #e63946;
+  --ans-B: #2196f3;
+  --ans-C: #4caf50;
+  --ans-D: #ff9800;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  height: 100%; overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+}
+
+/* ── SCREENS ── */
+.screen { 
+  position: fixed; inset: 0;
+  display: none; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 24px; overflow-y: auto;
+  animation: fadeIn .25s ease;
+}
+.screen.active { display: flex; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ── SETUP OVERLAY ── */
+#setupOverlay {
+  position: fixed; inset: 0; z-index: 9999;
+  background: #000d;
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px;
+}
+.setup-box {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 20px; padding: 32px; max-width: 460px; width: 100%;
+  text-align: center;
+}
+.setup-box h2 { font-family: 'Bebas Neue'; font-size: 28px; color: var(--neon); margin-bottom: 8px; letter-spacing: .05em; }
+.setup-box p { font-size: 13px; color: var(--muted); margin-bottom: 20px; line-height: 1.6; }
+.setup-box code {
+  display: block; background: #0a1628; border-radius: 8px;
+  padding: 12px 16px; font-size: 12px; text-align: left;
+  color: var(--neon2); margin-bottom: 20px; line-height: 1.7;
+  word-break: break-all;
+}
+.setup-box .btn-ok {
+  background: var(--neon); color: #000; border: none;
+  font-family: 'Bebas Neue'; font-size: 20px; letter-spacing: .08em;
+  padding: 14px 40px; border-radius: 12px; cursor: pointer;
+  width: 100%;
+}
+
+/* ── TYPOGRAPHY ── */
+.big-title {
+  font-family: 'Bebas Neue';
+  font-size: clamp(32px, 8vw, 72px);
+  letter-spacing: .04em; line-height: 1;
+  color: var(--text);
+}
+.label {
+  font-size: 11px; font-weight: 600; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--muted);
+  margin-bottom: 6px;
+}
+
+/* ── CARDS ── */
+.card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 20px; padding: 28px;
+  width: 100%; max-width: 500px;
+}
+
+/* ── INPUTS ── */
+.q-input {
+  width: 100%; background: rgba(255,255,255,0.06);
+  border: 1.5px solid var(--border); border-radius: 12px;
+  padding: 16px 20px; font-size: 18px; font-weight: 600;
+  color: var(--text); font-family: 'Bebas Neue'; letter-spacing: .1em;
+  text-align: center; text-transform: uppercase;
+  outline: none; transition: border-color .2s;
+  margin-bottom: 16px;
+}
+.q-input:focus { border-color: var(--neon); }
+.q-input::placeholder { color: var(--muted); font-size: 14px; font-family: 'DM Sans'; letter-spacing: 0; font-weight: 400; text-transform: none; }
+
+/* ── BUTTONS ── */
+.btn {
+  display: block; width: 100%; border: none;
+  font-family: 'Bebas Neue'; font-size: 22px; letter-spacing: .08em;
+  padding: 16px; border-radius: 14px; cursor: pointer;
+  transition: transform .1s, filter .15s;
+}
+.btn:active { transform: scale(0.97); }
+.btn-neon { background: var(--neon); color: #000; }
+.btn-neon:hover { filter: brightness(1.1); }
+.btn-blue { background: var(--neon2); color: #000; }
+.btn-ghost {
+  background: transparent; border: 1.5px solid var(--border);
+  color: var(--muted); font-family: 'DM Sans'; font-size: 14px;
+  font-weight: 500; letter-spacing: 0; padding: 12px;
+  margin-top: 12px;
+}
+.btn-ghost:hover { border-color: rgba(255,255,255,0.3); color: var(--text); }
+.btn-sm {
+  font-size: 16px; padding: 12px 28px;
+  border-radius: 10px; display: inline-block; width: auto;
+}
+
+/* ── PIN DISPLAY ── */
+.pin-box {
+  background: linear-gradient(135deg, var(--neon) 0%, var(--neon2) 100%);
+  border-radius: 20px; padding: 20px 32px; text-align: center;
+  margin: 20px 0;
+}
+.pin-box .pin-label { font-size: 12px; font-weight: 600; letter-spacing: .14em; color: rgba(0,0,0,0.6); text-transform: uppercase; }
+.pin-box .pin-num { font-family: 'Bebas Neue'; font-size: 64px; letter-spacing: .12em; color: #000; line-height: 1; }
+
+/* ── PLAYER LIST ── */
+.player-list {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  justify-content: center; margin: 16px 0; min-height: 40px;
+}
+.player-chip {
+  background: rgba(0,229,160,0.15); border: 1px solid rgba(0,229,160,0.3);
+  color: var(--neon); padding: 6px 14px; border-radius: 20px;
+  font-size: 13px; font-weight: 600; animation: popIn .2s ease;
+}
+@keyframes popIn { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+/* ── QUESTION SCREEN ── */
+.q-progress {
+  display: flex; gap: 6px; width: 100%; max-width: 700px;
+  margin-bottom: 16px;
+}
+.q-progress-dot {
+  height: 4px; flex: 1; border-radius: 2px;
+  background: rgba(255,255,255,0.12);
+  transition: background .3s;
+}
+.q-progress-dot.done { background: var(--neon); }
+.q-progress-dot.current { background: var(--amber); }
+
+.q-header {
+  width: 100%; max-width: 700px; margin-bottom: 12px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+
+.timer-ring {
+  width: 64px; height: 64px; position: relative; flex-shrink: 0;
+}
+.timer-ring svg { transform: rotate(-90deg); }
+.timer-ring circle { transition: stroke-dashoffset .9s linear; }
+.timer-num {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Bebas Neue'; font-size: 24px; color: var(--text);
+}
+
+.q-text {
+  flex: 1; margin: 0 16px;
+  font-size: clamp(16px, 3vw, 22px);
+  font-weight: 600; line-height: 1.4; text-align: center;
+}
+
+.q-num-badge {
+  background: rgba(255,255,255,0.08); border-radius: 8px;
+  padding: 4px 10px; font-size: 12px; color: var(--muted); flex-shrink: 0;
+}
+
+/* ── ANSWER GRID ── */
+.answer-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px; width: 100%; max-width: 700px;
+}
+.ans-btn {
+  border: none; border-radius: 16px; padding: 20px 16px;
+  font-family: 'DM Sans'; font-size: 15px; font-weight: 600;
+  color: #fff; cursor: pointer; text-align: left;
+  display: flex; align-items: center; gap: 12px;
+  min-height: 80px; transition: transform .1s, filter .15s;
+  line-height: 1.3;
+}
+.ans-btn:active { transform: scale(0.97); }
+.ans-btn:hover { filter: brightness(1.1); }
+.ans-btn.A { background: var(--ans-A); }
+.ans-btn.B { background: var(--ans-B); }
+.ans-btn.C { background: var(--ans-C); }
+.ans-btn.D { background: var(--ans-D); }
+.ans-btn .letter {
+  width: 32px; height: 32px; border-radius: 8px;
+  background: rgba(0,0,0,0.25); display: flex; align-items: center;
+  justify-content: center; font-family: 'Bebas Neue'; font-size: 20px;
+  flex-shrink: 0;
+}
+.ans-btn.selected { outline: 4px solid #fff; }
+.ans-btn.correct  { outline: 4px solid var(--neon); filter: brightness(1); }
+.ans-btn.wrong    { opacity: 0.4; }
+.ans-btn.show-correct { outline: 4px solid var(--neon); }
+.ans-btn:disabled { cursor: default; pointer-events: none; }
+
+/* ── WAITING ── */
+.waiting-anim {
+  display: flex; gap: 8px; margin: 24px 0; justify-content: center;
+}
+.waiting-anim span {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--neon); animation: bounce 1.2s ease infinite;
+}
+.waiting-anim span:nth-child(2) { animation-delay: .2s; background: var(--neon2); }
+.waiting-anim span:nth-child(3) { animation-delay: .4s; background: var(--amber); }
+@keyframes bounce { 0%,80%,100%{transform:translateY(0)} 40%{transform:translateY(-14px)} }
+
+/* ── RESULT BADGE ── */
+.result-badge {
+  font-size: 80px; margin: 16px 0; display: block; text-align: center;
+}
+.points-gained {
+  font-family: 'Bebas Neue'; font-size: 52px; letter-spacing: .04em;
+  text-align: center; margin: 8px 0;
+}
+.points-gained.correct { color: var(--neon); }
+.points-gained.wrong   { color: var(--red); }
+
+/* ── LEADERBOARD ── */
+.leaderboard { width: 100%; max-width: 500px; }
+.lb-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 16px; border-radius: 12px; margin-bottom: 8px;
+  background: var(--card); border: 1px solid var(--border);
+  animation: slideRow .3s ease both;
+}
+@keyframes slideRow { from { opacity: 0; transform: translateX(-16px); } to { opacity: 1; transform: translateX(0); } }
+.lb-row.top1 { background: linear-gradient(90deg, rgba(255,184,0,0.2), transparent); border-color: rgba(255,184,0,0.3); }
+.lb-row.top2 { background: linear-gradient(90deg, rgba(180,180,180,0.15), transparent); }
+.lb-row.top3 { background: linear-gradient(90deg, rgba(180,100,50,0.15), transparent); }
+.lb-rank {
+  font-family: 'Bebas Neue'; font-size: 22px; width: 32px; text-align: center;
+  color: var(--muted); flex-shrink: 0;
+}
+.lb-row.top1 .lb-rank { color: var(--amber); font-size: 26px; }
+.lb-name { flex: 1; font-weight: 600; font-size: 15px; }
+.lb-score { font-family: 'Bebas Neue'; font-size: 22px; color: var(--neon); letter-spacing: .04em; }
+.lb-delta { font-size: 12px; color: rgba(0,229,160,0.7); font-weight: 500; }
+
+/* ── FINAL TABLE ── */
+.final-table {
+  width: 100%; max-width: 600px;
+  border-collapse: collapse; font-size: 13px;
+}
+.final-table th {
+  background: rgba(255,255,255,0.06); padding: 10px 12px;
+  text-align: left; font-size: 11px; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--muted);
+}
+.final-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+.final-table tr:first-child td { color: var(--amber); font-weight: 700; }
+
+/* ── ANSWER COUNT (HOST) ── */
+.ans-count-bar {
+  width: 100%; max-width: 700px; margin-top: 12px;
+  background: rgba(255,255,255,0.06); border-radius: 8px;
+  padding: 10px 16px; display: flex; align-items: center; gap: 12px;
+}
+.ans-count-fill {
+  height: 6px; flex: 1; background: rgba(255,255,255,0.1);
+  border-radius: 3px; overflow: hidden;
+}
+.ans-count-fill-inner {
+  height: 100%; background: var(--neon);
+  border-radius: 3px; transition: width .3s;
+}
+.ans-count-text { font-size: 13px; color: var(--muted); white-space: nowrap; }
+
+/* ── SCROLLABLE LEADERBOARD ── */
+.lb-scroll { max-height: 55vh; overflow-y: auto; width: 100%; max-width: 500px; }
+
+/* ── MOBILE ── */
+@media (max-width: 500px) {
+  .answer-grid { grid-template-columns: 1fr; }
+  .ans-btn { min-height: 64px; }
+  .q-text { font-size: 15px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══ SETUP OVERLAY (shown if Firebase not configured) ══ -->
+<div id="setupOverlay" style="display:none">
+  <div class="setup-box">
+    <h2>🔥 Firebase einrichten</h2>
+    <p>Öffne <strong>console.firebase.google.com</strong>, erstelle ein Projekt, füge eine Web-App hinzu und kopiere die Config in den Code:</p>
+    <code>
+      apiKey: "DEIN_API_KEY"<br>
+      authDomain: "PROJEKT.firebaseapp.com"<br>
+      databaseURL: "https://PROJEKT-rtdb.firebaseio.com"<br>
+      projectId: "PROJEKT-ID"<br>
+      ...
+    </code>
+    <p style="margin-bottom:16px; font-size:12px">Suche im HTML nach <code style="display:inline;padding:2px 6px;border-radius:4px">FIREBASE_CONFIG</code> und ersetze die Platzhalter.</p>
+    <button class="btn-ok" onclick="document.getElementById('setupOverlay').style.display='none'">Ich mache das gleich →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════ SCREEN: START ═══════════════════ -->
+<div class="screen active" id="scStart">
+  <div style="text-align:center; margin-bottom:32px">
+    <div class="label">Technik Klasse 10</div>
+    <div class="big-title">Schul<span style="color:var(--neon)">Quiz</span></div>
+    <p style="color:var(--muted); margin-top:8px; font-size:14px">Brennstoffzelle & Effizienz</p>
+  </div>
+  <div class="card">
+    <button class="btn btn-neon" style="margin-bottom:12px" onclick="goHost()">🎮 Spiel erstellen (Lehrer)</button>
+    <button class="btn btn-blue" onclick="showScreen('scJoin')">📱 Spiel beitreten (Schüler)</button>
+  </div>
+</div>
+
+<!-- ═══════════════════ SCREEN: JOIN ═══════════════════ -->
+<div class="screen" id="scJoin">
+  <div style="text-align:center; margin-bottom:24px">
+    <div class="big-title" style="font-size:40px">Beitreten</div>
+  </div>
+  <div class="card">
+    <div class="label">Game-PIN eingeben</div>
+    <input class="q-input" id="joinPin" placeholder="z.B. 4872" maxlength="4" type="number" inputmode="numeric">
+    <div class="label">Dein Name</div>
+    <input class="q-input" id="joinName" placeholder="Dein Name" type="text" style="font-size:18px; font-family:'DM Sans'; letter-spacing:0; text-transform:none; font-weight:600">
+    <button class="btn btn-neon" onclick="joinGame()">Beitreten →</button>
+    <button class="btn btn-ghost" onclick="showScreen('scStart')">← Zurück</button>
+  </div>
+</div>
+
+<!-- ═══════════════════ SCREEN: HOST LOBBY ═══════════════════ -->
+<div class="screen" id="scHostLobby">
+  <div class="pin-box" style="width:100%;max-width:500px">
+    <div class="pin-label">Game-PIN – Schüler tippen diesen ein</div>
+    <div class="pin-num" id="displayPin">----</div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div class="label" id="playerCountLabel">Warte auf Spieler...</div>
+    <div class="player-list" id="playerList"></div>
+    <button class="btn btn-neon" id="btnStart" onclick="startGame()" style="margin-top:8px" disabled>
+      Spiel starten (0 Spieler)
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════════ SCREEN: PLAYER LOBBY ═══════════════════ -->
+<div class="screen" id="scPlayerLobby">
+  <div style="text-align:center">
+    <div class="label">Verbunden!</div>
+    <div class="big-title" id="lobbyName" style="color:var(--neon); font-size:48px"></div>
+    <div class="waiting-anim"><span></span><span></span><span></span></div>
+    <p style="color:var(--muted); font-size:14px">Warte auf den Lehrer...</p>
+  </div>
+</div>
+
+<!-- ═══════════════════ SCREEN: HOST QUESTION ═══════════════════ -->
+<div class="screen" id="scHostQ" style="justify-content:flex-start; padding-top:20px">
+  <div class="q-progress" id="hostQProgress"></div>
+  <div class="q-header" style="width:100%;max-width:700px">
+    <div class="q-num-badge" id="hostQNum">F 1/10</div>
+    <div class="q-text" id="hostQText"></div>
+    <div class="timer-ring">
+      <svg width="64" height="64" viewBox="0 0 64 64">
+        <circle cx="32" cy="32" r="27" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="5"/>
+        <circle id="hostTimerCircle" cx="32" cy="32" r="27" fill="none"
+          stroke="var(--neon)" stroke-width="5"
+          stroke-dasharray="169.6" stroke-dashoffset="0"
+          stroke-linecap="round"/>
+      </svg>
+      <div class="timer-num" id="hostTimerNum">30</div>
+    </div>
+  </div>
+  <div class="answer-grid" id="hostAnswerGrid" style="pointer-events:none"></div>
+  <div class="ans-count-bar">
+    <div class="ans-count-fill"><div class="ans-count-fill-inner" id="ansCountFill"></div></div>
+    <div class="ans-count-text" id="ansCountText">0 Antworten</div>
+  </div>
+</div>
+
+<!-- ═══════════════════ SCREEN: PLAYER QUESTION ═══════════════════ -->
+<div class="screen" id="scPlayerQ" style="justify-content:flex-start; padding-top:20px">
+  <div class="q-progress" id="playerQProgress"></div>
+  <div class="q-header" style="width:100%;max-width:700px">
+    <div class="q-num-badge" id="playerQNum">F 1/10</div>
+    <div class="q-text" id="playerQText" style="font-size:clamp(14px,2.5vw,18px)"></div>
+    <div class="timer-ring">
+      <svg width="64" height="64" viewBox="0 0 64 64">
+        <circle cx="32" cy="32" r="27" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="5"/>
+        <circle id="playerTimerCircle" cx="32" cy="32" r="27" fill="none"
+          stroke="var(--neon)" stroke-width="5"
+          stroke-dasharray="169.6" stroke-dashoffset="0"
+          stroke-linecap="round"/>
+      </svg>
+      <div class="timer-num" id="playerTimerNum">30</div>
+    </div>
+  </div>
+  <div class="answer-grid" id="playerAnswerGrid"></div>
+</div>
+
+<!-- ═══════════════════ SCREEN: PLAYER WAITING (after answer) ═══════════════════ -->
+<div class="screen" id="scPlayerWait">
+  <div style="text-align:center">
+    <div style="font-size:60px; margin-bottom:16px">✅</div>
+    <div class="big-title" style="font-size:36px; color:var(--neon)">Antwort gespeichert!</div>
+    <div class="waiting-anim" style="margin-top:24px"><span></span><span></span><span></span></div>
+    <p style="color:var(--muted); font-size:14px">Warte auf Auflösung...</p>
+  </div>
+</div>
+
+<!-- ═══════════════════ SCREEN: REVEAL (HOST) ═══════════════════ -->
+<div class="screen" id="scHostReveal" style="justify-content:flex-start; padding-top:20px">
+  <div class="q-header" style="width:100%;max-width:700px; margin-bottom:16px">
+    <div class="q-text" id="revealQText" style="font-size:18px; text-align:left; flex:1"></div>
+  </div>
+  <div class="answer-grid" id="revealAnswerGrid" style="pointer-events:none; margin-bottom:16px"></div>
+  <div style="width:100%; max-width:700px; margin-bottom:16px">
+    <div class="label" id="revealStats"></div>
+  </div>
+  <button class="btn btn-neon" style="max-width:700px" onclick="showLeaderboard()">Rangliste anzeigen →</button>
+</div>
+
+<!-- ═══════════════════ SCREEN: RESULT (PLAYER) ═══════════════════ -->
+<div class="screen" id="scPlayerResult">
+  <div style="text-align:center; width:100%; max-width:400px">
+    <div class="result-badge" id="resultEmoji"></div>
+    <div class="big-title" id="resultTitle" style="font-size:36px"></div>
+    <div class="points-gained" id="resultPoints"></div>
+    <p style="color:var(--muted); margin-top:8px; font-size:14px" id="resultCorrectText"></p>
+    <p style="color:var(--muted); margin-top:4px; font-size:13px" id="resultTotalScore"></p>
+    <div class="waiting-anim" style="margin-top:24px"><span></span><span></span><span></span></div>
+    <p style="color:var(--muted); font-size:12px">Warte auf Rangliste...</p>
+  </div>
+</div>
+
+<!-- ═══════════════════ SCREEN: LEADERBOARD (HOST) ═══════════════════ -->
+<div class="screen" id="scLeaderboard">
+  <div style="width:100%; max-width:500px; margin-bottom:16px; display:flex; align-items:center; justify-content:space-between;">
+    <div>
+      <div class="label">Rangliste</div>
+      <div class="big-title" style="font-size:32px" id="lbQLabel"></div>
+    </div>
+    <button class="btn btn-neon btn-sm" id="btnNextQ" onclick="nextQuestion()"></button>
+  </div>
+  <div class="lb-scroll">
+    <div class="leaderboard" id="leaderboardList"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════ SCREEN: PLAYER LEADERBOARD ═══════════════════ -->
+<div class="screen" id="scPlayerLb">
+  <div style="text-align:center; width:100%; max-width:400px; margin-bottom:16px">
+    <div class="label">Deine Position</div>
+    <div class="big-title" id="playerRankDisplay" style="color:var(--amber); font-size:72px"></div>
+    <p style="color:var(--muted)" id="playerRankText"></p>
+  </div>
+  <div class="lb-scroll" style="max-height:40vh">
+    <div class="leaderboard" id="playerLbList"></div>
+  </div>
+  <div class="waiting-anim" style="margin-top:16px"><span></span><span></span><span></span></div>
+</div>
+
+<!-- ═══════════════════ SCREEN: FINAL ═══════════════════ -->
+<div class="screen" id="scFinal">
+  <div style="text-align:center; margin-bottom:20px; width:100%; max-width:600px">
+    <div style="font-size:56px; margin-bottom:8px">🏆</div>
+    <div class="big-title" style="color:var(--amber)">Spiel beendet!</div>
+    <p style="color:var(--muted); font-size:14px; margin-top:4px" id="finalSubtitle"></p>
+  </div>
+  <div style="overflow-x:auto; width:100%; max-width:600px; margin-bottom:20px">
+    <table class="final-table" id="finalTable">
+      <thead><tr>
+        <th>#</th><th>Name</th><th>Punkte</th><th>Richtig</th>
+      </tr></thead>
+      <tbody id="finalTableBody"></tbody>
+    </table>
+  </div>
+  <button class="btn btn-ghost" style="max-width:400px" onclick="location.reload()">Neues Spiel ↩</button>
+</div>
+
+<!-- ═══════════════════ SCREEN: FINAL PLAYER ═══════════════════ -->
+<div class="screen" id="scFinalPlayer">
+  <div style="text-align:center; width:100%; max-width:400px">
+    <div style="font-size:56px; margin-bottom:8px" id="finalPlayerEmoji"></div>
+    <div class="label">Dein Ergebnis</div>
+    <div class="big-title" id="finalPlayerName" style="color:var(--neon); font-size:36px"></div>
+    <div class="big-title" id="finalPlayerScore" style="color:var(--amber); font-size:64px; margin:8px 0"></div>
+    <p style="color:var(--muted); font-size:14px" id="finalPlayerRank"></p>
+    <p style="color:var(--muted); font-size:13px; margin-top:4px" id="finalPlayerCorrect"></p>
+    <div style="margin-top:20px; padding:16px; background:var(--card); border-radius:12px; border:1px solid var(--border)">
+      <div class="label">Top 3</div>
+      <div id="finalTop3" style="margin-top:8px"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════
+// FRAGEN
+// ══════════════════════════════════════
+const QUESTIONS = [
+  {
+    q: "Was entsteht als einziges Nebenprodukt bei der Brennstoffzelle?",
+    a: ["Kohlenstoffdioxid (CO₂)", "Wasser (H₂O)", "Stickoxide (NOₓ)", "Methan (CH₄)"],
+    c: 1, // Index 0=A, 1=B, 2=C, 3=D
+    tip: "Brennstoffzelle: H₂ + O₂ → H₂O + Strom. Kein CO₂!"
+  },
+  {
+    q: "Was ist Elektrolyse?",
+    a: ["Verbrennung von Wasserstoff im Motor", "Das Laden eines E-Auto-Akkus", "Zerlegung von Wasser in H₂ und O₂ durch Strom", "Umwandlung von Wärme in Strom"],
+    c: 2,
+    tip: "Elektro-lyse = Zerlegung durch Strom. H₂O → H₂ + O₂"
+  },
+  {
+    q: "Welcher Antrieb hat laut Diagramm (S.130) den höchsten Wirkungsgrad?",
+    a: ["Elektromotor (~70%)", "Dieselmotor (~45%)", "Brennstoffzelle (~30%)", "Benzinmotor (~20%)"],
+    c: 0,
+    tip: "Elektromotor wandelt Strom direkt in Bewegung – kaum Wärmeverluste."
+  },
+  {
+    q: "Warum kann der Wirkungsgrad nie 100% erreichen?",
+    a: ["Motoren sind zu schwer", "Benzin ist zu teuer", "E-Autos speichern zu wenig Strom", "Bei jeder Energieumwandlung entstehen unerwünschte Energieformen (z.B. Wärme)"],
+    c: 3,
+    tip: "Energieerhaltungssatz: Energie geht nie verloren, wird aber teils zu Wärme."
+  },
+  {
+    q: "Was bedeutet Rekuperation bei Elektroautos?",
+    a: ["Laden des Akkus an der Steckdose", "Rückgewinnung von Bremsenergie als Strom", "Reinigung der Batterie nach Fahrt", "Erhöhung der Motorleistung"],
+    c: 1,
+    tip: "Beim Bremsen → Motor als Generator → Strom → Akku. Energie zurückgewinnen!"
+  },
+  {
+    q: "In welcher Reihenfolge wird 'grüner Wasserstoff' genutzt? (Grafik M1, S.129)",
+    a: ["Brennstoffzelle → Elektrolyse → Solarzelle", "Benzin → Wasserstoff → Motor", "Sonne → Elektrolyse → H₂ → Brennstoffzelle → Antrieb", "Wind → Akku → Wasserstoff → Verbrennung"],
+    c: 2,
+    tip: "Sonnenenergie → Strom → Elektrolyse → H₂ speichern → Brennstoffzelle → Antrieb"
+  },
+  {
+    q: "Welche Aussage über E-Autos ist laut S.131 (Material M1) korrekt?",
+    a: ["E-Autos haben geringere Betriebskosten", "E-Autos haben höhere Reichweite als Benziner", "Strom kommt nur aus Kohlekraftwerken", "E-Autos sind teurer im Betrieb"],
+    c: 0,
+    tip: "Strom ist günstiger als Sprit → niedrigere Betriebskosten für E-Autos."
+  },
+  {
+    q: "Elektromotor: Wirkungsgrad 70%, 100 kWh zugeführt. Wieviel Nutzenergie?",
+    a: ["100 kWh", "70 kWh", "30 kWh", "170 kWh"],
+    c: 1,
+    tip: "η = 70% → Nutzenergie = 70% × 100 kWh = 70 kWh. 30 kWh → Wärme."
+  },
+  {
+    q: "Warum wird Wasserstoff heute noch oft aus Erdgas statt per Elektrolyse gewonnen?",
+    a: ["Wasser ist zu teuer", "Elektrolyse geht nur bei -20°C", "Erdgas erzeugt kein CO₂", "Elektrolyse braucht viel Strom – Erdgas ist billiger"],
+    c: 3,
+    tip: "Elektrolyse ist energieintensiv. Solange Strom teuer ist, bleibt Erdgas günstiger."
+  },
+  {
+    q: "Familie fährt täglich 25 km, kann zuhause laden. Welcher Antrieb?",
+    a: ["Benzinmotor – wegen Reichweite", "Brennstoffzelle – wegen schnellem Tanken", "Elektroantrieb – hoher Wirkungsgrad + Heimladung", "Diesel – niedrige Kosten"],
+    c: 2,
+    tip: "25km/Tag = ideal für E-Auto. Heimladen = kein Umweg zur Tankstelle. Günstig + sauber."
+  }
+];
+
+const LETTERS = ['A','B','C','D'];
+const QUESTION_TIME = 30; // Sekunden
+
+// ══════════════════════════════════════
+// STATE
+// ══════════════════════════════════════
+let db, gamePin, playerId, playerName;
+let isHost = false;
+let currentQ = 0;
+let timerInterval = null;
+let timerStart = null;
+let answered = false;
+let scores = {}; // local cache
+
+// ══════════════════════════════════════
+// FIREBASE INIT
+// ══════════════════════════════════════
+function initFirebase() {
+  try {
+    firebase.initializeApp(FIREBASE_CONFIG);
+    db = firebase.database();
+    // Test connection
+    if (FIREBASE_CONFIG.apiKey === "DEIN_API_KEY") {
+      document.getElementById('setupOverlay').style.display = 'flex';
+    }
+  } catch(e) {
+    document.getElementById('setupOverlay').style.display = 'flex';
+    console.error(e);
+  }
+}
+
+// ══════════════════════════════════════
+// SCREEN MANAGEMENT
+// ══════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function buildProgress(containerId, total, current) {
+  const el = document.getElementById(containerId);
+  el.innerHTML = '';
+  for (let i = 0; i < total; i++) {
+    const d = document.createElement('div');
+    d.className = 'q-progress-dot' + (i < current ? ' done' : i === current ? ' current' : '');
+    el.appendChild(d);
+  }
+}
+
+// ══════════════════════════════════════
+// HOST FLOW
+// ══════════════════════════════════════
+function goHost() {
+  isHost = true;
+  playerId = 'host_' + Math.random().toString(36).substr(2,8);
+  gamePin = String(Math.floor(1000 + Math.random() * 9000));
+
+  const gameRef = db.ref('games/' + gamePin);
+  gameRef.set({
+    status: 'lobby',
+    currentQ: 0,
+    hostId: playerId,
+    createdAt: Date.now()
+  });
+
+  document.getElementById('displayPin').textContent = gamePin;
+  showScreen('scHostLobby');
+
+  // Listen for players
+  gameRef.child('players').on('value', snap => {
+    const players = snap.val() || {};
+    const names = Object.values(players).map(p => p.name);
+    const list = document.getElementById('playerList');
+    list.innerHTML = names.map(n => `<div class="player-chip">${n}</div>`).join('');
+    document.getElementById('playerCountLabel').textContent =
+      names.length === 0 ? 'Warte auf Spieler...' : `${names.length} Spieler bereit`;
+    const btn = document.getElementById('btnStart');
+    btn.disabled = names.length === 0;
+    btn.textContent = names.length === 0
+      ? 'Spiel starten (0 Spieler)'
+      : `Spiel starten (${names.length} Spieler) →`;
+    scores = {};
+    Object.entries(players).forEach(([id,p]) => scores[id] = {name:p.name, score:0});
+  });
+}
+
+function startGame() {
+  currentQ = 0;
+  hostShowQuestion();
+}
+
+function hostShowQuestion() {
+  const q = QUESTIONS[currentQ];
+  db.ref('games/' + gamePin).update({
+    status: 'question',
+    currentQ: currentQ,
+    questionStartedAt: Date.now()
+  });
+  // Clear previous responses
+  db.ref('games/' + gamePin + '/responses/' + currentQ).remove();
+
+  // Build host UI
+  document.getElementById('hostQNum').textContent = `F ${currentQ+1}/${QUESTIONS.length}`;
+  document.getElementById('hostQText').textContent = q.q;
+  buildProgress('hostQProgress', QUESTIONS.length, currentQ);
+
+  const grid = document.getElementById('hostAnswerGrid');
+  grid.innerHTML = LETTERS.map((l,i) =>
+    `<button class="ans-btn ${l}" disabled>
+      <span class="letter">${l}</span>${q.a[i]}
+    </button>`
+  ).join('');
+
+  showScreen('scHostQ');
+  startHostTimer();
+
+  // Watch responses
+  const totalPlayers = Object.keys(scores).length;
+  db.ref('games/' + gamePin + '/responses/' + currentQ).on('value', snap => {
+    const resp = snap.val() || {};
+    const count = Object.keys(resp).length;
+    const pct = totalPlayers > 0 ? (count / totalPlayers * 100) : 0;
+    document.getElementById('ansCountFill').style.width = pct + '%';
+    document.getElementById('ansCountText').textContent =
+      `${count} / ${totalPlayers} Antworten`;
+    if (count >= totalPlayers && totalPlayers > 0) hostReveal();
+  });
+}
+
+function startHostTimer() {
+  clearInterval(timerInterval);
+  let t = QUESTION_TIME;
+  const circle = document.getElementById('hostTimerCircle');
+  const num = document.getElementById('hostTimerNum');
+  const circ = 169.6;
+  timerStart = Date.now();
+
+  timerInterval = setInterval(() => {
+    t--;
+    num.textContent = t;
+    const offset = circ * (1 - t / QUESTION_TIME);
+    circle.style.strokeDashoffset = offset;
+    circle.style.stroke = t <= 5 ? 'var(--red)' : t <= 10 ? 'var(--amber)' : 'var(--neon)';
+    if (t <= 0) { clearInterval(timerInterval); hostReveal(); }
+  }, 1000);
+}
+
+function hostReveal() {
+  clearInterval(timerInterval);
+  db.ref('games/' + gamePin + '/responses/' + currentQ).off();
+
+  const q = QUESTIONS[currentQ];
+  db.ref('games/' + gamePin).update({ status: 'reveal' });
+
+  // Load responses and compute scores
+  db.ref('games/' + gamePin + '/responses/' + currentQ).once('value', snap => {
+    const resp = snap.val() || {};
+    let correctCount = 0;
+
+    Object.entries(resp).forEach(([pid, r]) => {
+      if (r.answer === q.c) {
+        correctCount++;
+        const points = Math.round(500 + 500 * (1 - r.timeRatio));
+        if (!scores[pid]) scores[pid] = {name: r.name, score: 0};
+        scores[pid].score += points;
+        db.ref('games/' + gamePin + '/players/' + pid + '/score').set(scores[pid].score);
+        db.ref('games/' + gamePin + '/responses/' + currentQ + '/' + pid).update({points, correct: true});
+      } else {
+        db.ref('games/' + gamePin + '/responses/' + currentQ + '/' + pid).update({points: 0, correct: false});
+      }
+    });
+
+    // Build reveal UI
+    document.getElementById('revealQText').textContent = q.q;
+    const grid = document.getElementById('revealAnswerGrid');
+    grid.innerHTML = LETTERS.map((l,i) =>
+      `<button class="ans-btn ${l} ${i === q.c ? 'correct' : 'wrong'}" disabled>
+        <span class="letter">${l}</span>${q.a[i]}
+      </button>`
+    ).join('');
+
+    const totalResp = Object.keys(resp).length;
+    const totalPlayers = Object.keys(scores).length;
+    document.getElementById('revealStats').textContent =
+      `✓ ${correctCount} von ${totalResp} Antworten richtig (${totalPlayers} Spieler gesamt)`;
+
+    showScreen('scHostReveal');
+  });
+}
+
+function showLeaderboard() {
+  db.ref('games/' + gamePin).update({ status: 'leaderboard' });
+
+  const sorted = Object.entries(scores)
+    .sort((a,b) => b[1].score - a[1].score);
+
+  document.getElementById('lbQLabel').textContent =
+    currentQ + 1 < QUESTIONS.length ? `Nach Frage ${currentQ+1}` : 'Endergebnis';
+
+  const isLast = currentQ + 1 >= QUESTIONS.length;
+  document.getElementById('btnNextQ').textContent =
+    isLast ? 'Ergebnisse anzeigen 🏆' : `Nächste Frage (${currentQ+2}/${QUESTIONS.length}) →`;
+
+  const list = document.getElementById('leaderboardList');
+  list.innerHTML = sorted.slice(0,10).map(([id,p], i) =>
+    `<div class="lb-row ${i===0?'top1':i===1?'top2':i===2?'top3':''}" style="animation-delay:${i*0.07}s">
+      <div class="lb-rank">${['🥇','🥈','🥉'][i] || i+1}</div>
+      <div class="lb-name">${p.name}</div>
+      <div class="lb-score">${p.score.toLocaleString()}</div>
+    </div>`
+  ).join('');
+
+  showScreen('scLeaderboard');
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ >= QUESTIONS.length) {
+    endGame();
+  } else {
+    hostShowQuestion();
+  }
+}
+
+function endGame() {
+  db.ref('games/' + gamePin).update({ status: 'finished' });
+  const sorted = Object.entries(scores).sort((a,b) => b[1].score - a[1].score);
+  document.getElementById('finalSubtitle').textContent =
+    `${sorted.length} Spieler · ${QUESTIONS.length} Fragen`;
+
+  const tbody = document.getElementById('finalTableBody');
+  tbody.innerHTML = sorted.map(([id,p],i) =>
+    `<tr>
+      <td>${['🥇','🥈','🥉'][i]||i+1}</td>
+      <td>${p.name}</td>
+      <td style="color:var(--neon)">${p.score.toLocaleString()}</td>
+      <td>—</td>
+    </tr>`
+  ).join('');
+
+  showScreen('scFinal');
+}
+
+// ══════════════════════════════════════
+// PLAYER FLOW
+// ══════════════════════════════════════
+function joinGame() {
+  const pin = document.getElementById('joinPin').value.trim();
+  const name = document.getElementById('joinName').value.trim();
+  if (!pin || !name) { alert('Bitte PIN und Name eingeben.'); return; }
+
+  gamePin = pin;
+  playerName = name;
+  playerId = 'p_' + Math.random().toString(36).substr(2,8);
+
+  // Check game exists
+  db.ref('games/' + pin).once('value', snap => {
+    if (!snap.exists() || snap.val().status === 'finished') {
+      alert('Kein aktives Spiel mit diesem PIN gefunden.');
+      return;
+    }
+
+    // Register player
+    db.ref('games/' + pin + '/players/' + playerId).set({
+      name, score: 0, joinedAt: Date.now()
+    });
+
+    document.getElementById('lobbyName').textContent = name;
+    showScreen('scPlayerLobby');
+
+    // Listen for game state changes
+    db.ref('games/' + pin).on('value', snap => {
+      if (!snap.exists()) return;
+      const game = snap.val();
+      handlePlayerState(game);
+    });
+  });
+}
+
+let lastQIndex = -1;
+
+function handlePlayerState(game) {
+  if (game.status === 'question' && game.currentQ !== lastQIndex) {
+    lastQIndex = game.currentQ;
+    currentQ = game.currentQ;
+    answered = false;
+    playerShowQuestion(game);
+  } else if (game.status === 'reveal' && answered) {
+    // Show result
+    db.ref('games/' + gamePin + '/responses/' + currentQ + '/' + playerId)
+      .once('value', snap => {
+        const r = snap.val();
+        if (r) showPlayerResult(r, game.currentQ);
+      });
+  } else if (game.status === 'leaderboard') {
+    showPlayerLeaderboard(game);
+  } else if (game.status === 'finished') {
+    showFinalPlayer(game);
+  }
+}
+
+function playerShowQuestion(game) {
+  const q = QUESTIONS[game.currentQ];
+  document.getElementById('playerQNum').textContent = `F ${game.currentQ+1}/${QUESTIONS.length}`;
+  document.getElementById('playerQText').textContent = q.q;
+  buildProgress('playerQProgress', QUESTIONS.length, game.currentQ);
+
+  const grid = document.getElementById('playerAnswerGrid');
+  grid.innerHTML = LETTERS.map((l,i) =>
+    `<button class="ans-btn ${l}" onclick="submitAnswer(${i}, this)">
+      <span class="letter">${l}</span>${q.a[i]}
+    </button>`
+  ).join('');
+
+  showScreen('scPlayerQ');
+  startPlayerTimer(game.questionStartedAt);
+}
+
+function startPlayerTimer(startedAt) {
+  clearInterval(timerInterval);
+  timerStart = startedAt;
+  const circle = document.getElementById('playerTimerCircle');
+  const num = document.getElementById('playerTimerNum');
+  const circ = 169.6;
+
+  timerInterval = setInterval(() => {
+    const elapsed = (Date.now() - startedAt) / 1000;
+    const remaining = Math.max(0, QUESTION_TIME - elapsed);
+    num.textContent = Math.ceil(remaining);
+    const offset = circ * (elapsed / QUESTION_TIME);
+    circle.style.strokeDashoffset = Math.min(circ, offset);
+    circle.style.stroke = remaining <= 5 ? 'var(--red)' : remaining <= 10 ? 'var(--amber)' : 'var(--neon)';
+    if (remaining <= 0) {
+      clearInterval(timerInterval);
+      if (!answered) {
+        answered = true;
+        showScreen('scPlayerWait');
+      }
+    }
+  }, 200);
+}
+
+function submitAnswer(idx, btnEl) {
+  if (answered) return;
+  answered = true;
+  clearInterval(timerInterval);
+
+  const elapsed = Date.now() - timerStart;
+  const timeRatio = Math.min(1, elapsed / (QUESTION_TIME * 1000));
+
+  db.ref('games/' + gamePin + '/responses/' + currentQ + '/' + playerId).set({
+    answer: idx,
+    timeRatio,
+    name: playerName
+  });
+
+  showScreen('scPlayerWait');
+}
+
+function showPlayerResult(r, qIdx) {
+  const q = QUESTIONS[qIdx];
+  const correct = r.correct;
+  document.getElementById('resultEmoji').textContent = correct ? '🎉' : '😬';
+  document.getElementById('resultTitle').textContent = correct ? 'Richtig!' : 'Leider falsch';
+  document.getElementById('resultTitle').style.color = correct ? 'var(--neon)' : 'var(--red)';
+
+  const pts = r.points || 0;
+  document.getElementById('resultPoints').textContent = correct ? `+${pts} Punkte` : '+0 Punkte';
+  document.getElementById('resultPoints').className = 'points-gained ' + (correct ? 'correct' : 'wrong');
+  document.getElementById('resultCorrectText').textContent = correct
+    ? `Richtige Antwort: ${LETTERS[q.c]} – ${q.a[q.c]}`
+    : `Richtig wäre: ${LETTERS[q.c]} – ${q.a[q.c]}`;
+
+  db.ref('games/' + gamePin + '/players/' + playerId + '/score').once('value', s => {
+    document.getElementById('resultTotalScore').textContent =
+      `Gesamtpunkte: ${(s.val()||0).toLocaleString()}`;
+  });
+
+  showScreen('scPlayerResult');
+}
+
+function showPlayerLeaderboard(game) {
+  db.ref('games/' + gamePin + '/players').once('value', snap => {
+    const players = snap.val() || {};
+    const sorted = Object.entries(players).sort((a,b) => b[1].score - a[1].score);
+    const myRank = sorted.findIndex(([id]) => id === playerId) + 1;
+
+    document.getElementById('playerRankDisplay').textContent = myRank;
+    document.getElementById('playerRankText').textContent =
+      `von ${sorted.length} Spielern · ${(players[playerId]?.score||0).toLocaleString()} Punkte`;
+
+    const list = document.getElementById('playerLbList');
+    list.innerHTML = sorted.slice(0,5).map(([id,p], i) =>
+      `<div class="lb-row ${i===0?'top1':i===1?'top2':i===2?'top3':''}" style="animation-delay:${i*0.07}s; ${id===playerId?'border-color:var(--neon2);':''}" >
+        <div class="lb-rank">${['🥇','🥈','🥉'][i]||i+1}</div>
+        <div class="lb-name">${p.name}${id===playerId?' 👈':''}</div>
+        <div class="lb-score">${p.score.toLocaleString()}</div>
+      </div>`
+    ).join('');
+
+    showScreen('scPlayerLb');
+  });
+}
+
+function showFinalPlayer(game) {
+  db.ref('games/' + gamePin + '/players').once('value', snap => {
+    const players = snap.val() || {};
+    const sorted = Object.entries(players).sort((a,b) => b[1].score - a[1].score);
+    const myRank = sorted.findIndex(([id]) => id === playerId) + 1;
+    const myScore = players[playerId]?.score || 0;
+
+    const emojis = ['🥇','🥈','🥉'];
+    document.getElementById('finalPlayerEmoji').textContent = emojis[myRank-1] || '🎮';
+    document.getElementById('finalPlayerName').textContent = playerName;
+    document.getElementById('finalPlayerScore').textContent = myScore.toLocaleString();
+    document.getElementById('finalPlayerRank').textContent = `Platz ${myRank} von ${sorted.length}`;
+    document.getElementById('finalPlayerCorrect').textContent = `Klasse 10 Technik · ${QUESTIONS.length} Fragen`;
+
+    document.getElementById('finalTop3').innerHTML = sorted.slice(0,3).map(([id,p],i) =>
+      `<div style="display:flex;justify-content:space-between;padding:6px 0;font-size:14px;border-bottom:1px solid var(--border)">
+        <span>${emojis[i]} ${p.name}</span>
+        <span style="color:var(--amber);font-weight:700">${p.score.toLocaleString()}</span>
+      </div>`
+    ).join('');
+
+    showScreen('scFinalPlayer');
+  });
+}
+
+// ══════════════════════════════════════
+// BOOT
+// ══════════════════════════════════════
+initFirebase();
+</script>
+</body>
+</html>
